@@ -1,83 +1,107 @@
-# 🚀 Enterprise Retail Intelligence Platform
+# Enterprise Retail Intelligence Platform
 
-An end-to-end AI system that combines **recommendation systems**, **demand forecasting**, **ranking optimization**, and a **learning feedback loop** to power intelligent retail decision-making.
+An end-to-end machine learning platform that combines personalized recommendations, demand forecasting, and ranking optimization to support product discovery in retail applications.
 
----
+The project explores how user interaction data and product demand estimates can be combined to generate more relevant product recommendations.
 
-# 🧠 Overview
+## Overview
 
-Modern retail systems struggle to align:
+The platform combines three main components:
 
-* What users **want** (personalization)
-* What businesses should **stock** (demand)
+- **Personalized Recommendations:** Learns user-product preferences using interaction data.
+- **Demand Forecasting:** Estimates future product demand.
+- **Ranking Optimization:** Combines recommendation scores and demand estimates to determine product rankings.
 
-This project solves that by integrating:
+The system also incorporates user feedback to support model training and ranking improvements.
 
-```
-User Behavior + Demand Forecasting + Ranking Optimization
-```
+## Features
 
----
+### 1. Recommendation System
 
-# ⚙️ System Architecture
+- Implements a Two-Tower Neural Network using PyTorch.
+- Learns user and product representations.
+- Estimates user-product affinity.
+- Generates personalized product recommendations.
 
-```
-User → Interaction → Feedback → Learning → Better Ranking
-```
+### 2. Demand Forecasting
 
----
+- Predicts future product demand.
+- Generates demand estimates for individual products.
+- Provides demand-related features to the ranking engine.
 
-# 🔑 Key Features
+### 3. Hybrid Ranking Engine
 
-## 🧠 1. Deep Learning Recommendations
+Combines recommendation scores and demand estimates to calculate a final ranking score.
 
-* Two-Tower Neural Network (PyTorch)
-* Learns user-product affinity
-
-## 📈 2. Demand Forecasting
-
-* Predicts product demand
-
-## ⚖️ 3. Hybrid Ranking Engine
-
-```
-Final Score = w1 * affinity_score + w2 * forecast_norm
+```text
+Final Score = w1 × affinity_score + w2 × forecast_norm
 ```
 
-* Weights are **learned automatically**
+The ranking weights are optimized using historical data rather than relying entirely on manually assigned values.
 
-## 🔁 4. Feedback Learning Loop
+### 4. Feedback Collection
 
-Tracks:
+Collects user interactions such as:
 
-* Views
-* Clicks
-* Purchases
+- Product views.
+- Clicks.
+- Purchases.
 
-Used for:
+The collected feedback can be used for model training, ranking evaluation, and recommendation improvements.
 
-* Model learning
-* Ranking optimization
+### 5. Ranking Optimization
 
-## 🤖 5. Ranking Optimization (Core)
+The project explores two approaches:
 
-### Regression-based
+**Regression-based optimization**
+- Learns ranking weights from available data.
+- Optimizes the contribution of recommendation and demand signals.
 
-* Learns weights from data
+**Bayesian Personalized Ranking (BPR)**
+- Uses pairwise learning to optimize product ordering.
+- Learns preferences between interacted and non-interacted products.
 
-### BPR (Pairwise Ranking)
+## System Architecture
 
-* Learns ordering instead of scores
-* Industry-standard approach
-
----
-
-# 🗂 Project Structure
-
+```text
+User Interactions
+       |
+       v
+Feedback Collection
+       |
+       v
+Feature Engineering
+       |
+       +-------------------+
+       |                   |
+       v                   v
+Recommendation Model   Demand Forecasting
+(Two-Tower Network)         |
+       |                   |
+       v                   |
+Affinity Scores             |
+       |                   |
+       +---------+---------+
+                 |
+                 v
+          Hybrid Ranking
+                 |
+                 v
+       Ranking Optimization
+                 |
+                 v
+       Product Recommendations
+                 |
+                 v
+          User Feedback
 ```
+
+## Project Structure
+
+```text
 enterprise-retail-ai/
 │
-├── app/                     
+├── app/
 │   ├── api.py
 │   ├── routes/
 │   │   ├── recommend.py
@@ -88,23 +112,17 @@ enterprise-retail-ai/
 │   └── utils/
 │       └── loaders.py
 │
-├── ml/                    
+├── ml/
 │   ├── models/
 │   │   ├── two_tower_model.py
 │   │   └── checkpoints/
-│   │       ├── two_tower_1.ckpt
-│   │       ├── two_tower_2.ckpt
-│   │       └── two_tower_3.ckpt
-│   │
 │   ├── pipelines/
 │   │   ├── ranking_pipeline.py
 │   │   ├── generate_recs.py
 │   │   └── forecast_pipeline.py
-│   │
 │   ├── training/
 │   │   ├── train_bpr.py
 │   │   └── retrain_model.py
-│   │
 │   └── features/
 │       └── feature_engineering.py
 │
@@ -113,91 +131,96 @@ enterprise-retail-ai/
 │   ├── processed/
 │   └── feedback/
 │
-├── experiments/             
+├── experiments/
 │   ├── metrics/
 │   └── logs/
 │
 ├── config/
 │   └── ranking_weights.csv
 │
-├── frontend/               
+├── frontend/
 │   ├── src/
 │   ├── public/
 │   └── package.json
 │
-├── notebooks/              
-│
-├── scripts/                
+├── notebooks/
+├── scripts/
 │   ├── run_pipeline.py
 │   └── generate_global_recs.py
 │
 ├── requirements.txt
-├── README.md
 └── .gitignore
 ```
 
----
+## Getting Started
 
-# 🚀 Getting Started
+### Backend Setup
 
-## Backend
+Install the required dependencies:
 
-```
+```bash
 pip install -r requirements.txt
+```
+
+Start the API server:
+
+```bash
 uvicorn serving.api:app --reload
 ```
 
-## Frontend
+### Frontend Setup
 
-```
+Navigate to the frontend directory:
+
+```bash
 cd frontend
 npm install
 npm start
 ```
 
----
+## API Endpoints
 
-# 📡 API
+### Get Recommendations
 
-## Get Recommendations
-
-```
+```http
 GET /recommend?user_id=123
 ```
 
-## Log Feedback
+Returns product recommendations for the specified user.
 
-```
+### Submit User Feedback
+
+```http
 POST /feedback
 ```
 
----
+Records user interaction data for subsequent analysis and model training.
 
-# 🔄 Training
+## Training and Pipelines
 
-```
+The project includes scripts for generating recommendations, evaluating feedback, optimizing ranking weights, and training the BPR model.
+
+```bash
 python scripts/generate_global_recs.py
 python scripts/feedback_metrics.py
 python scripts/ranking_optimization.py
 python scripts/train_bpr.py
 ```
 
----
+## Technology Stack
 
-# 🧠 Key Idea
+| Component | Technology |
+|---|---|
+| Deep Learning | PyTorch |
+| Recommendation Model | Two-Tower Network |
+| Ranking | Regression, BPR |
+| Backend | Python, FastAPI |
+| Frontend | React |
+| Data Processing | Python |
+| Model Training | PyTorch |
 
-```
-Learn from user behavior → update ranking → improve recommendations
-```
+## Project Objective
 
----
+The main objective is to explore how recommendation models, demand forecasting, and ranking optimization can work together in a retail application.
 
-# ⭐ Summary
-
-A self-improving recommendation system that combines:
-
-* Personalization
-* Demand awareness
-* Continuous learning
-
----
+Rather than treating recommendations as a standalone prediction task, the project considers product demand and user interactions as additional signals for ranking and recommendation quality.
